@@ -12,9 +12,14 @@ export const GET = route<unknown, P>({ auth: "admin" }, async ({ params }) => {
   return o;
 });
 
-const status = z.object({ status: z.enum(ORDER_STATUSES), note: z.string().trim().max(300).default(""), trackingNote: z.string().trim().max(300).optional() });
+const url = z.string().trim().max(400).refine((v) => v === "" || /^https?:\/\//i.test(v), "Use a full link that starts with https://");
+const status = z.object({
+  status: z.enum(ORDER_STATUSES), note: z.string().trim().max(300).default(""),
+  trackingNote: z.string().trim().max(300).optional(), carrier: z.string().trim().max(80).optional(), trackingNumber: z.string().trim().max(80).optional(), trackingUrl: url.optional(),
+  eta: z.string().trim().refine((v) => v === "" || !Number.isNaN(Date.parse(v)), "Choose a valid date.").optional(),
+});
 export const PATCH = route<z.infer<typeof status>, P>({ auth: "admin", body: status }, async ({ user, body, params }) => {
-  await changeOrderStatus(user!, params.id, body.status, body.note, body.trackingNote);
+  await changeOrderStatus(user!, params.id, body.status, body.note, { trackingNote: body.trackingNote, carrier: body.carrier, trackingNumber: body.trackingNumber, trackingUrl: body.trackingUrl, eta: body.eta });
   return { ok: true };
 });
 

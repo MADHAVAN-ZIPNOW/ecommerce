@@ -2,43 +2,64 @@
 import * as React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Circle, Mail, MapPin, Phone, XCircle } from "lucide-react";
+import { CalendarClock, Copy, ExternalLink, Mail, MapPin, Phone, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Confirm, ErrorState, StatusBadge } from "@/components/ui";
 import { api, ApiError } from "@/lib/client";
-import { cn, fmtDateTime, rupees } from "@/lib/utils";
+import { fmtDate, fmtDateTime, rupees } from "@/lib/utils";
+import { OrderProgress } from "@/components/store/order-progress";
 import type { OrderView } from "@/server/orders";
 import { Totals } from "./summary";
 
-const STEPS = [["PLACED", "Placed"], ["CONFIRMED", "Confirmed"], ["SHIPPED", "Shipped"], ["DELIVERED", "Delivered"]] as const;
-const LABEL: Record<string, string> = { PLACED: "Placed", CONFIRMED: "Confirmed", SHIPPED: "Shipped", DELIVERED: "Delivered", CANCELLED: "Cancelled", RETURNED: "Returned" };
+const HEADLINE: Record<string, string> = {
+  PLACED: "We have received your order and will confirm it shortly.",
+  CONFIRMED: "Your order is confirmed and is being packed.",
+  SHIPPED: "Your order is on its way to you.",
+  DELIVERED: "Your order was delivered. We hope you love it!",
+  CANCELLED: "This order was cancelled.",
+  RETURNED: "This order was returned.",
+};
 
-function Timeline({ o }: { o: OrderView }) {
-  const at = new Map<string, { time: string; note: string }>();
-  for (const e of o.events) if (!at.has(e.status)) at.set(e.status, { time: e.createdAt, note: e.note });
-  const branch = o.status === "CANCELLED" || o.status === "RETURNED";
-  const steps: { key: string; label: string; done: boolean; bad?: boolean }[] = branch
-    ? [...STEPS.map(([k]) => k).filter((k) => at.has(k) || k === "PLACED").map((k) => ({ key: k, label: LABEL[k]!, done: true })), { key: o.status, label: LABEL[o.status]!, done: true, bad: true }]
-    : STEPS.map(([k, l], i) => ({ key: k, label: l, done: i <= STEPS.findIndex(([x]) => x === o.status) }));
+/** Courier, tracking number (with copy) and the link to the courier's own tracking page. */
+function CourierCard({ o }: { o: OrderView }) {
+  if (!o.carrier && !o.trackingNumber && !o.trackingUrl && !o.trackingNote) return null;
+  const link = /^https?:\/\//i.test(o.trackingUrl) ? o.trackingUrl : "";
   return (
-    <ol className="space-y-0" aria-label="Order progress">
-      {steps.map((s, i) => {
-        const ev = at.get(s.key);
-        return (
-          <li key={s.key} className="flex gap-3">
-            <div className="flex flex-col items-center">
-              {s.bad ? <XCircle className="h-6 w-6 text-bad" aria-hidden /> : s.done ? <CheckCircle2 className="h-6 w-6 text-brand-strong" aria-hidden /> : <Circle className="h-6 w-6 text-line" aria-hidden />}
-              {i < steps.length - 1 && <div className={cn("my-1 w-0.5 flex-1 min-h-6", steps[i + 1]!.done ? "bg-primary" : "bg-line")} />}
-            </div>
-            <div className="pb-5">
-              <p className={cn("text-sm font-semibold", !s.done && "text-muted")}>{s.label}{s.done && <span className="sr-only"> (done)</span>}</p>
-              {ev && <p className="text-xs text-muted">{fmtDateTime(ev.time)}</p>}
-              {ev?.note && <p className="mt-0.5 text-xs text-muted">{ev.note}</p>}
-            </div>
+    <div className="mt-6 rounded-2xl border border-primary/40 bg-brand-soft p-4">
+      <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><Truck className="h-4 w-4" aria-hidden />Delivery details</p>
+      <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+        {o.carrier && <div><dt className="text-muted">Courier</dt><dd className="font-medium">{o.carrier}</dd></div>}
+        {o.trackingNumber && (
+          <div><dt className="text-muted">Tracking number</dt>
+            <dd className="flex items-center gap-2 font-medium">{o.trackingNumber}
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText(o.trackingNumber); toast.success("Tracking number copied"); }} aria-label="Copy tracking number" className="rounded p-1 text-muted hover:bg-bg hover:text-ink"><Copy className="h-3.5 w-3.5" /></button></dd></div>
+        )}
+      </dl>
+      {o.trackingNote && <p className="mt-2 text-sm text-muted">{o.trackingNote}</p>}
+      {link && <a href={link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:brightness-95">Track with the courier<ExternalLink className="h-4 w-4" aria-hidden /></a>}
+    </div>
+  );
+}
+
+/** Every step so far, newest first, with the time and any note. */
+function History({ o }: { o: OrderView }) {
+  const label: Record<string, string> = { PLACED: "Order placed", CONFIRMED: "Order confirmed", SHIPPED: "Order shipped", DELIVERED: "Order delivered", CANCELLED: "Order cancelled", RETURNED: "Order returned" };
+  const events = [...o.events].reverse();
+  if (!events.length) return null;
+  return (
+    <details className="mt-6 rounded-2xl border border-line p-4" open>
+      <summary className="cursor-pointer text-sm font-semibold">Order history</summary>
+      <ol className="mt-3 space-y-3">
+        {events.map((e, i) => (
+          <li key={i} className="relative border-l-2 border-line pl-4 text-sm">
+            <span className={"absolute -left-[5px] top-1.5 h-2 w-2 rounded-full " + (i === 0 ? "bg-primary" : "bg-line")} aria-hidden />
+            <p className="font-medium">{label[e.status] ?? e.status}</p>
+            <p className="text-xs text-muted">{fmtDateTime(e.createdAt)}</p>
+            {e.note && <p className="mt-0.5 text-muted">{e.note}</p>}
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -70,10 +91,15 @@ export function OrderPageView({ initial, contact, fresh }: { initial: OrderView;
 
       <div className="mt-6 grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-labelledby="h-track">
-            <h2 id="h-track" className="mb-4 text-lg font-semibold">Order status</h2>
-            <Timeline o={o} />
-            {o.trackingNote && <p className="mt-1 rounded-xl bg-brand-soft p-3 text-sm"><b>Shipping details:</b> {o.trackingNote}</p>}
+          <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6" aria-labelledby="h-track">
+            <h2 id="h-track" className="text-lg font-semibold">Where is my order?</h2>
+            <p className="mb-5 mt-1 text-sm text-muted">{HEADLINE[o.status] ?? "Your order was updated."}</p>
+            {o.eta && !["DELIVERED", "CANCELLED", "RETURNED"].includes(o.status) && (
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-brand-soft px-4 py-1.5 text-sm font-medium"><CalendarClock className="h-4 w-4" aria-hidden />Expected by {fmtDate(o.eta, "EEE, dd MMM yyyy")}</p>
+            )}
+            <OrderProgress status={o.status} events={o.events} />
+            <CourierCard o={o} />
+            <History o={o} />
           </section>
 
           <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-labelledby="h-items">

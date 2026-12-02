@@ -41,7 +41,7 @@ export async function grantGuestAccess(number: string) {
 
 export type OrderView = {
   number: string; status: string; paymentMethod: string; paymentStatus: string; createdAt: string;
-  subtotal: number; discount: number; shipping: number; total: number; couponCode: string; note: string; trackingNote: string; email: string; phone: string;
+  subtotal: number; discount: number; shipping: number; total: number; couponCode: string; note: string; trackingNote: string; carrier: string; trackingNumber: string; trackingUrl: string; eta: string | null; email: string; phone: string;
   address: { name: string; phone: string; line1: string; line2: string; city: string; state: string; pincode: string };
   items: { name: string; sku: string; price: number; qty: number; assetId: string | null; slug: string | null }[];
   events: { status: string; note: string; createdAt: string }[];
@@ -55,7 +55,7 @@ export function toView(o: FullOrder): OrderView {
   const a = (o.address ?? {}) as Record<string, string>;
   return {
     number: o.number, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, createdAt: o.createdAt.toISOString(),
-    subtotal: o.subtotal, discount: o.discount, shipping: o.shipping, total: o.total, couponCode: o.couponCode, note: o.note, trackingNote: o.trackingNote, email: o.email, phone: o.phone,
+    subtotal: o.subtotal, discount: o.discount, shipping: o.shipping, total: o.total, couponCode: o.couponCode, note: o.note, trackingNote: o.trackingNote, carrier: o.carrier, trackingNumber: o.trackingNumber, trackingUrl: o.trackingUrl, eta: o.eta ? o.eta.toISOString() : null, email: o.email, phone: o.phone,
     address: { name: a.name ?? "", phone: a.phone ?? "", line1: a.line1 ?? "", line2: a.line2 ?? "", city: a.city ?? "", state: a.state ?? "", pincode: a.pincode ?? "" },
     items: o.items.map((i) => ({ name: i.name, sku: i.sku, price: i.price, qty: i.qty, assetId: i.assetId, slug: i.product?.slug ?? null })),
     events: o.events.map((e) => ({ status: e.status, note: e.note, createdAt: e.createdAt.toISOString() })),

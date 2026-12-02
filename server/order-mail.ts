@@ -39,6 +39,8 @@ export async function sendOrderStatusEmail(orderId: string) {
     if (!d) return;
     const { o } = d;
     const link = `${process.env.APP_URL ?? ""}/order/${o.number}`;
-    await sendMail({ to: o.email, subject: `Order ${o.number}: ${o.status.toLowerCase()}`, html: `<p>${STATUS_TEXT[o.status] ?? "Your order was updated."}</p>${o.trackingNote ? `<p><b>Shipping details:</b> ${esc(o.trackingNote)}</p>` : ""}<p><a href="${link}" style="background:#d4a03a;color:#111;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">View order</a></p>` });
+    const courier = [o.carrier && `<b>Courier:</b> ${esc(o.carrier)}`, o.trackingNumber && `<b>Tracking number:</b> ${esc(o.trackingNumber)}`, o.eta && `<b>Expected by:</b> ${fmtDate(o.eta, "EEE, dd MMM yyyy")}`].filter(Boolean).join("<br>");
+    const track = o.trackingUrl && /^https?:\/\//i.test(o.trackingUrl) ? `<p><a href="${esc(o.trackingUrl)}">Track with the courier</a></p>` : "";
+    await sendMail({ to: o.email, subject: `Order ${o.number}: ${o.status.toLowerCase()}`, html: `<p>${STATUS_TEXT[o.status] ?? "Your order was updated."}</p>${courier ? `<p>${courier}</p>` : ""}${track}${o.trackingNote ? `<p><b>Shipping details:</b> ${esc(o.trackingNote)}</p>` : ""}<p><a href="${link}" style="background:#d4a03a;color:#111;padding:10px 18px;border-radius:8px;text-decoration:none;display:inline-block">View order</a></p>` });
   } catch (e) { console.error("[order-mail] status", e); }
 }

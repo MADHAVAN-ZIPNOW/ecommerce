@@ -1,4 +1,5 @@
 "use client";
+import { OrderProgress } from "@/components/store/order-progress";
 import * as React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -97,6 +98,7 @@ export function OrdersView() {
                     <p className="font-semibold">{o.number}</p>
                     <p className="truncate text-xs text-muted">{o.items.map((i) => `${i.name} × ${i.qty}`).join(", ")}</p>
                     <p className="text-xs text-muted">{fmtDate(o.createdAt)}</p>
+                    <div className="mt-2"><OrderProgress status={o.status} compact /></div>
                   </div>
                   <div className="shrink-0 space-y-1 text-right"><StatusBadge status={o.status} /><p className="text-sm font-bold">{rupees(o.total)}</p></div>
                 </Link>

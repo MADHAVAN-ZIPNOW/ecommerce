@@ -51,18 +51,26 @@ export function themeProblems(t: Record<ThemeKey, string>): Record<string, strin
 
 const TERMINAL = ["CANCELLED", "RETURNED"];
 /** Changes an order status, writes the timeline event, restores stock exactly once when cancelling or returning, e-mails the shopper. */
-export async function changeOrderStatus(user: SessionUser, id: string, status: OrderStatusName, note: string, trackingNote?: string) {
+export type ShipInput = { trackingNote?: string; carrier?: string; trackingNumber?: string; trackingUrl?: string; eta?: string };
+export async function changeOrderStatus(user: SessionUser, id: string, status: OrderStatusName, note: string, ship: ShipInput = {}) {
   const o = await db.order.findUnique({ where: { id }, include: { items: true } });
   if (!o) throw notFound("Order not found.");
   if (TERMINAL.includes(o.status)) throw badRequest(`This order is already ${o.status.toLowerCase()} and can no longer change.`);
-  if (o.status === status && trackingNote === undefined) throw badRequest("The order is already in that status.");
+  const shipData = {
+    ...(ship.trackingNote !== undefined ? { trackingNote: ship.trackingNote } : {}), ...(ship.carrier !== undefined ? { carrier: ship.carrier } : {}),
+    ...(ship.trackingNumber !== undefined ? { trackingNumber: ship.trackingNumber } : {}), ...(ship.trackingUrl !== undefined ? { trackingUrl: ship.trackingUrl } : {}),
+    ...(ship.eta !== undefined ? { eta: ship.eta ? new Date(ship.eta) : null } : {}),
+  };
+  const hasShip = Object.keys(shipData).length > 0;
+  if (o.status === status && !hasShip) throw badRequest("The order is already in that status.");
   const restore = TERMINAL.includes(status);
+  const shippedText = status === "SHIPPED" && (ship.carrier || ship.trackingNumber) ? `Shipped${ship.carrier ? ` with ${ship.carrier}` : ""}${ship.trackingNumber ? `, tracking number ${ship.trackingNumber}` : ""}.` : "";
   await db.$transaction(async (tx) => {
     // the guard on the old status makes sure two quick clicks can never restore the stock twice
-    const done = await tx.order.updateMany({ where: { id, status: o.status }, data: { status, ...(trackingNote !== undefined ? { trackingNote } : {}) } });
+    const done = await tx.order.updateMany({ where: { id, status: o.status }, data: { status, ...shipData } });
     if (done.count !== 1) throw badRequest("The order was just changed by someone else. Reload and try again.");
     if (restore) for (const it of o.items) if (it.productId) await tx.product.updateMany({ where: { id: it.productId }, data: { stock: { increment: it.qty } } });
-    await tx.orderEvent.create({ data: { orderId: id, status, note: note || (restore ? "Stock returned to the shelf." : "") } });
+    await tx.orderEvent.create({ data: { orderId: id, status, note: note || shippedText || (restore ? "Stock returned to the shelf." : o.status === status ? "Shipping details updated." : "") } });
   });
   await audit(user, "order.status", "Order", id, `${o.number}: ${o.status} to ${status}${restore ? " (stock restored)" : ""}`);
   void sendOrderStatusEmail(id);
