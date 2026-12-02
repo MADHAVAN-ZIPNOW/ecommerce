@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { listCategories, listProducts } from "@/server/catalog";
 import { Hero } from "@/components/store/hero";
 import { ProductGrid, Stars } from "@/components/store/product-card";
+import { rupees } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,9 @@ export default async function Home() {
 
   return (
     <>
-      <Hero slides={hero} fallbackTitle={s["store.tagline"] ?? ""} fallbackSubtitle={`Welcome to ${s["store.name"]}.`} />
+      <Hero slides={hero} fallbackTitle={s["store.tagline"] ?? ""} fallbackSubtitle={`Welcome to ${s["store.name"]}.`} storeName={s["store.name"] ?? ""}
+        featured={bestItems.slice(0, 2).map((p) => ({ id: p.id, slug: p.slug, name: p.name, price: p.price, image: p.image }))}
+        ticker={[s["store.announcement"] ?? "", `Free delivery above ${rupees(Number(s["shipping.freeAbove"]) || 0)}`, `Easy returns within ${s["returns.days"]} days`, "Secure payments", "New arrivals every week"].filter(Boolean)} />
 
       {categories.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6" aria-labelledby="cats">
