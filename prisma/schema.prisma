@@ -1,0 +1,251 @@
+// LuxuryStore: data model. Money is stored in paise (1 rupee = 100 paise) as whole numbers, so there are never rounding errors.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentMethod {
+  COD
+  ONLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum CouponType {
+  PERCENT
+  FLAT
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  phone        String     @default("")
+  passwordHash String
+  role         Role       @default(CUSTOMER)
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  lastLoginAt  DateTime?
+  addresses    Address[]
+  orders       Order[]
+  reviews      Review[]
+  wishlist     WishlistItem[]
+  auditLogs    AuditLog[]
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  name      String
+  phone     String
+  line1     String
+  line2     String  @default("")
+  city      String
+  state     String
+  pincode   String
+  isDefault Boolean @default(false)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Uploaded pictures (products, banners, logo). Kept in the database so the store works on hosts with no permanent disk. Always resized before saving.
+model Asset {
+  id        String   @id @default(cuid())
+  mime      String
+  data      Bytes
+  bytes     Int
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  imageId   String?
+  sortOrder Int       @default(0)
+  active    Boolean   @default(true)
+  products  Product[]
+}
+
+model Product {
+  id           String         @id @default(cuid())
+  name         String
+  slug         String         @unique
+  description  String         @default("")
+  brand        String         @default("")
+  sku          String         @unique
+  price        Int
+  comparePrice Int?
+  stock        Int            @default(0)
+  categoryId   String
+  featured     Boolean        @default(false)
+  bestSeller   Boolean        @default(false)
+  active       Boolean        @default(true)
+  specs        Json           @default("[]")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  category     Category       @relation(fields: [categoryId], references: [id])
+  images       ProductImage[]
+  reviews      Review[]
+  wishlisted   WishlistItem[]
+  orderItems   OrderItem[]
+
+  @@index([categoryId, active])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  assetId   String
+  sortOrder Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  userId    String
+  rating    Int
+  title     String   @default("")
+  comment   String   @default("")
+  approved  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+}
+
+model WishlistItem {
+  userId    String
+  productId String
+  addedAt   DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+}
+
+model Coupon {
+  id        String     @id @default(cuid())
+  code      String     @unique
+  type      CouponType
+  value     Int
+  minOrder  Int        @default(0)
+  maxUses   Int        @default(0)
+  usedCount Int        @default(0)
+  expiresAt DateTime?
+  active    Boolean    @default(true)
+  note      String     @default("")
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  number         String        @unique
+  userId         String?
+  email          String
+  phone          String
+  status         OrderStatus   @default(PLACED)
+  paymentMethod  PaymentMethod @default(COD)
+  paymentStatus  PaymentStatus @default(PENDING)
+  paymentRef     String        @default("")
+  subtotal       Int
+  discount       Int           @default(0)
+  shipping       Int           @default(0)
+  total          Int
+  couponCode     String        @default("")
+  address        Json
+  note           String        @default("")
+  trackingNote   String        @default("")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  events         OrderEvent[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+  name      String
+  sku       String  @default("")
+  price     Int
+  qty       Int
+  assetId   String?
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  status    String
+  note      String   @default("")
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+/// Home page banners and offer strips, edited by the admin.
+model Banner {
+  id        String  @id @default(cuid())
+  kind      String  @default("hero")
+  title     String
+  subtitle  String  @default("")
+  cta       String  @default("Shop Now")
+  href      String  @default("/shop")
+  assetId   String?
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model Subscriber {
+  email     String   @id
+  createdAt DateTime @default(now())
+}
+
+/// Store settings: name, colours, shipping, texts. One row per key.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String   @default("")
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}

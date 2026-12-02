@@ -1,0 +1,29 @@
+import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { cookieOptions, SESSION_COOKIE, signSession } from "@/lib/session";
+
+const schema = z.object({ email: z.string().email("Enter a valid email."), password: z.string().min(1, "Enter your password.") });
+const attempts = new Map<string, { n: number; until: number }>();   // a simple brake against password guessing (per email, in memory)
+
+export async function POST(req: Request) {
+  const parsed = schema.safeParse(await req.json().catch(() => ({})));
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Check your details." }, { status: 400 });
+  const email = parsed.data.email.toLowerCase();
+  const a = attempts.get(email);
+  if (a && a.until > Date.now()) return NextResponse.json({ error: "Too many attempts. Try again in a few minutes." }, { status: 429 });
+
+  const user = await db.user.findUnique({ where: { email } });
+  const ok = user && user.active && (await bcrypt.compare(parsed.data.password, user.passwordHash));
+  if (!ok || !user) {
+    const n = (a?.n ?? 0) + 1;
+    attempts.set(email, { n, until: n >= 6 ? Date.now() + 5 * 60_000 : 0 });
+    return NextResponse.json({ error: "That email and password do not match." }, { status: 401 });
+  }
+  attempts.delete(email);
+  await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+  const res = NextResponse.json({ ok: true, role: user.role, name: user.name });
+  res.cookies.set(SESSION_COOKIE, await signSession({ uid: user.id, name: user.name, email: user.email, role: user.role }), cookieOptions);
+  return res;
+}

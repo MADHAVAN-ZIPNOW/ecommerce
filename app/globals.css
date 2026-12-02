@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The store's colours come from Admin → Appearance (injected by the layout as --primary, --dark and friends). These are only the first-paint defaults: black, gold and white. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #d4a03a;
+  --on-primary: #111111;
+  --dark: #0b0b0b;
+  --on-dark: #ffffff;
+  --bg: #ffffff;
+  --soft: #f5f4f1;
+  --text: #111111;
+  --line: #e7e5e0;
+  --muted: #6b6b66;
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #dc2626;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 20px rgb(0 0 0 / 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-dark: var(--dark);
+  --color-on-dark: var(--on-dark);
+  --color-bg: var(--bg);
+  --color-soft: var(--soft);
+  --color-surface: var(--bg);
+  --color-surface2: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--primary);
+  --color-brand-strong: color-mix(in srgb, var(--primary) 82%, black);
+  --color-brand-soft: color-mix(in srgb, var(--primary) 14%, white);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+img { max-width: 100%; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.skeleton { background: linear-gradient(90deg, var(--soft) 25%, var(--line) 37%, var(--soft) 63%); background-size: 200% 100%; animation: shimmer 1.4s ease infinite; border-radius: 8px; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.pop { animation: pop 0.18s ease-out; }
+@keyframes slide-in { from { transform: translateX(100%); } to { transform: none; } }
+.slide-in { animation: slide-in 0.22s ease-out; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .pop, .slide-in, .skeleton, .fade-up { animation: none; } html { scroll-behavior: auto; } }
+
+/* leave room under the page for the phone's bottom tab bar, and respect the iPhone home indicator */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
