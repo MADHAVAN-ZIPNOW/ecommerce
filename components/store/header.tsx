@@ -35,7 +35,7 @@ function AccountMenu() {
       {open && (
         <div className="pop absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-line bg-bg text-ink shadow-2xl">
           <div className="border-b border-line px-4 py-3"><p className="truncate text-sm font-semibold">{user.name}</p><p className="truncate text-xs text-muted">{user.email}</p></div>
-          <Link href="/account/orders" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-soft"><Package className="h-4 w-4" />My orders</Link>
+          <Link href="/account/orders" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-soft"><Package className="h-4 w-4" />My orders &amp; tracking</Link>
           <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-soft"><UserIcon className="h-4 w-4" />My account</Link>
           <Link href="/wishlist" onClick={() => setOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-soft"><Heart className="h-4 w-4" />Wishlist</Link>
           {user.role === "ADMIN" && <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 border-t border-line px-4 py-2.5 text-sm font-medium text-brand-strong hover:bg-soft"><ShieldCheck className="h-4 w-4" />Admin console</Link>}
@@ -55,7 +55,7 @@ export function Header({ name, logo, announcement, categories }: HeaderProps) {
   const [menu, setMenu] = React.useState(false);
   React.useEffect(() => { setMenu(false); setSearchOpen(false); }, [path]);
   const submit = (e: React.FormEvent) => { e.preventDefault(); if (q.trim()) router.push(`/shop?q=${encodeURIComponent(q.trim())}`); };
-  const links = [{ href: "/", label: "Home" }, { href: "/shop", label: "Shop" }, { href: "/categories", label: "Categories" }, { href: "/offers", label: "Offers" }, { href: "/about", label: "About Us" }, { href: "/contact", label: "Contact" }];
+  const links = [{ href: "/", label: "Home" }, { href: "/shop", label: "Shop" }, { href: "/categories", label: "Categories" }, { href: "/offers", label: "Offers" }, { href: "/about", label: "About Us" }, { href: "/contact", label: "Contact" }, { href: "/track", label: "Track Order" }];
   const active = (h: string) => (h === "/" ? path === "/" : path === h || path.startsWith(h + "/"));
   const badge = (n: number) => n > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-on-primary">{n > 99 ? "99+" : n}</span>;
 
