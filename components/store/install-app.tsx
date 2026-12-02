@@ -10,6 +10,7 @@ export function InstallApp() {
   const [ios, setIos] = React.useState(false);
   const [hidden, setHidden] = React.useState(true);
   React.useEffect(() => {
+    if (navigator.userAgent.includes("LuxuryStoreApp")) return;      // inside the Android app: nothing to install
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone;
     let dismissed = false;

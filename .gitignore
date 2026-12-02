@@ -43,3 +43,8 @@ next-env.d.ts
 !.env.example
 /dev.log
 /prod.log
+
+/apk-build*.log
+/emu.log
+/mobile/build/
+/mobile/.dart_tool/

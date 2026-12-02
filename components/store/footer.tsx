@@ -30,7 +30,7 @@ export function Footer({ s }: { s: Record<string, string> }) {
         <div>
           <h3 className="text-sm font-semibold">Quick Links</h3>
           <ul className="mt-3 space-y-2 text-sm text-on-dark/70">
-            {[["/shop", "Shop"], ["/categories", "Categories"], ["/offers", "Offers"], ["/about", "About Us"], ["/contact", "Contact"], ["/account/orders", "Track my order"]].map(([h, l]) => <li key={h}><Link href={h!} className="hover:text-primary">{l}</Link></li>)}
+            {[["/shop", "Shop"], ["/categories", "Categories"], ["/offers", "Offers"], ["/about", "About Us"], ["/contact", "Contact"], ["/track", "Track my order"], ["/app", "Get the Android app"]].map(([h, l]) => <li key={h}><Link href={h!} className="inline-block py-1.5 hover:text-primary">{l}</Link></li>)}
           </ul>
         </div>
         <div>

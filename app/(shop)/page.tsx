@@ -55,7 +55,7 @@ export default async function Home() {
       )}
 
       <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6" aria-labelledby="best">
-        <div className="mb-5 flex items-end justify-between"><h2 id="best" className="flex items-center gap-3 text-2xl font-bold tracking-tight"><span className="h-6 w-1.5 rounded-full bg-primary" aria-hidden />{s["home.bestSellersTitle"]}</h2>{!empty && <Link href="/shop" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-strong hover:underline">View All<ArrowRight className="h-4 w-4" /></Link>}</div>
+        <div className="mb-5 flex items-end justify-between"><h2 id="best" className="flex items-center gap-3 text-2xl font-bold tracking-tight"><span className="h-6 w-1.5 rounded-full bg-primary" aria-hidden />{s["home.bestSellersTitle"]}</h2>{!empty && <Link href="/shop" className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-brand-strong hover:underline">View All<ArrowRight className="h-4 w-4" /></Link>}</div>
         {empty ? (
           <div className="rounded-2xl border border-dashed border-line bg-soft px-6 py-16 text-center">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-dark text-primary"><Sparkles className="h-6 w-6" /></span>
@@ -82,7 +82,7 @@ export default async function Home() {
 
       {best.items.length > 0 && fresh.items.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-labelledby="new">
-          <div className="mb-5 flex items-end justify-between"><h2 id="new" className="flex items-center gap-3 text-2xl font-bold tracking-tight"><span className="h-6 w-1.5 rounded-full bg-primary" aria-hidden />New Arrivals</h2><Link href="/shop?sort=new" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-strong hover:underline">View All<ArrowRight className="h-4 w-4" /></Link></div>
+          <div className="mb-5 flex items-end justify-between"><h2 id="new" className="flex items-center gap-3 text-2xl font-bold tracking-tight"><span className="h-6 w-1.5 rounded-full bg-primary" aria-hidden />New Arrivals</h2><Link href="/shop?sort=new" className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-brand-strong hover:underline">View All<ArrowRight className="h-4 w-4" /></Link></div>
           <ProductGrid items={fresh.items.slice(0, 4)} />
         </section>
       )}
