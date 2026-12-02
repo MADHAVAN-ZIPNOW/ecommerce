@@ -27,6 +27,11 @@ export function CategoriesPage() {
   return (
     <>
       <PageHeader title="Categories" subtitle="Group your products. The order here is the order in the store." actions={<Button onClick={() => setEdit("new")}><Plus className="h-4 w-4" />Add category</Button>} />
+      {data?.items.some((r) => r.products === 0) && (
+        <div role="status" className="mb-4 rounded-2xl border border-primary/40 bg-brand-soft px-5 py-3 text-sm">
+          <b>A category shows in the store only after it has a product.</b> A category on its own is just a folder. Next step: <a href="/admin/products" className="font-semibold underline">add a product</a> and choose this category.
+        </div>
+      )}
       <DataTable<Row> rows={data?.items} columns={columns} loading={loading} error={error} onRetry={retry} searchText={(r) => r.name} exportName="categories"
         empty={{ title: "No categories yet", text: "Create a category before you add products.", action: <Button onClick={() => setEdit("new")}><Plus className="h-4 w-4" />Add category</Button> }} />
       {edit && <CategoryModal row={edit === "new" ? null : edit} onClose={() => setEdit(null)} />}
