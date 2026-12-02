@@ -61,18 +61,3 @@ img { max-width: 100%; }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
-
-/* ---- No scrolling: every screen is a row of full-screen pages (see components/layout/paged.tsx) ---- */
-.paged { columns: 1; column-gap: 48px; column-fill: auto; overflow: hidden; width: 100%; scroll-behavior: smooth; }
-.paged :where(.rounded-2xl, .rounded-xl, li, tr, dt, figure, details, article) { break-inside: avoid; }
-.paged :where(h1, h2, h3, thead, nav[aria-label="Breadcrumb"]) { break-after: avoid; }
-.paged thead { display: table-header-group; }
-/* a card that holds a table may be split between pages (its rows are never cut), otherwise a long table would jump to a page of its own */
-.paged .rounded-2xl:has(table), .paged .rounded-xl:has(table) { break-inside: auto; }
-/* a section marked .page starts on its own page and is centred in it, like a slide */
-.paged .page { break-before: column; min-height: var(--page-h); display: flex; flex-direction: column; justify-content: center; }
-.paged > .page:first-child { break-before: auto; }
-/* tables and cards that scroll or clip by themselves cannot be split across pages, so they must not */
-.paged .overflow-x-auto:not(.no-scrollbar) { overflow: visible !important; }
-.paged .overflow-hidden:has(table) { overflow: visible !important; }
-@media print { .paged { height: auto !important; overflow: visible; columns: auto; } .paged .page { min-height: 0; } }

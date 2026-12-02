@@ -50,7 +50,7 @@ export function ProductBuy({ p }: { p: P }) {
       </div>
 
       {!out && (
-        <div className="fixed inset-x-0 bottom-[7.5rem] z-30 flex items-center gap-3 border-t border-line bg-bg px-4 py-2.5 md:hidden">
+        <div className="fixed inset-x-0 bottom-16 z-30 flex items-center gap-3 border-t border-line bg-bg px-4 py-2.5 md:hidden">
           <div className="min-w-0"><p className="truncate text-[11px] text-muted">{p.name}</p><p className="text-base font-bold">{rupees(p.price)}</p></div>
           <button type="button" onClick={() => addToCart(p.id, qty, p.name)} className="ml-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-on-primary active:scale-[0.98]"><ShoppingBag className="h-4 w-4" aria-hidden />Add to Cart</button>
         </div>
