@@ -61,7 +61,7 @@ export function Header({ name, logo, announcement, categories }: HeaderProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-dark text-on-dark shadow-md">
+      <header className="relative z-40 shrink-0 bg-dark text-on-dark shadow-md">
         {announcement && <div className="bg-dark text-center text-xs font-medium tracking-wide text-primary"><p className="border-b border-on-dark/10 py-1.5">{announcement}</p></div>}
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <button onClick={() => setMenu(true)} aria-label="Open menu" className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-on-dark/10 md:hidden"><Menu className="h-5 w-5" /></button>

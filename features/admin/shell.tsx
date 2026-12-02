@@ -1,4 +1,5 @@
 "use client";
+import { Paged } from "@/components/layout/paged";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -52,7 +53,7 @@ export function AdminShell({ storeName, logo, children }: { storeName: string; l
   );
 
   return (
-    <div className="min-h-screen bg-soft print:bg-white">
+    <div className="h-dvh overflow-hidden bg-soft print:h-auto print:overflow-visible print:bg-white">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block print:hidden">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -63,8 +64,8 @@ export function AdminShell({ storeName, logo, children }: { storeName: string; l
           </div>
         </div>
       )}
-      <div className="lg:pl-64 print:pl-0">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur sm:px-6 print:hidden">
+      <div className="flex h-full flex-col lg:pl-64 print:block print:pl-0">
+        <header className="z-20 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur sm:px-6 print:hidden">
           <button className="rounded-lg p-2 hover:bg-soft lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <p className="truncate text-sm font-semibold">{storeName}</p>
           <div className="ml-auto flex items-center gap-2">
@@ -73,7 +74,7 @@ export function AdminShell({ storeName, logo, children }: { storeName: string; l
             <button onClick={signOut} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm text-muted hover:bg-soft hover:text-ink"><LogOut className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Sign out</span><span className="sr-only sm:hidden">Sign out</span></button>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 print:max-w-none print:p-0">{children}</main>
+        <Paged><main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 print:max-w-none print:p-0">{children}</main></Paged>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { NewsletterForm } from "@/components/store/newsletter";
 export function Footer({ s }: { s: Record<string, string> }) {
   const social = [{ k: "social.instagram", abbr: "IG", label: "Instagram" }, { k: "social.facebook", abbr: "FB", label: "Facebook" }, { k: "social.x", abbr: "X", label: "X" }, { k: "social.youtube", abbr: "YT", label: "YouTube" }].filter((x) => s[x.k]);
   return (
-    <footer className="mt-16 bg-dark text-on-dark">
+    <footer className="bg-dark text-on-dark">
       <div className="border-b border-on-dark/10">
         <div className="mx-auto grid max-w-7xl items-center gap-5 px-4 py-8 sm:px-6 md:grid-cols-2">
           <div><h2 className="text-lg font-semibold">Join Our Newsletter</h2><p className="mt-1 text-sm text-on-dark/70">Get the latest news, new arrivals and exclusive offers in your inbox.</p></div>

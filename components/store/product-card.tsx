@@ -19,7 +19,7 @@ export function ProductCard({ p, className }: { p: ProductCardData; className?: 
   const off = percentOff(p.price, p.comparePrice);
   const out = p.stock <= 0;
   return (
-    <article className={cn("group flex flex-col overflow-hidden rounded-2xl border border-line bg-bg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card", className)}>
+    <article className={cn("group flex flex-col overflow-hidden rounded-2xl border border-line bg-bg transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-card", className)}>
       <div className="relative aspect-square overflow-hidden bg-soft">
         <Link href={`/product/${p.slug}`} aria-label={p.name} className="block h-full">
           {p.image ? <img src={`/api/images/${p.image}`} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
